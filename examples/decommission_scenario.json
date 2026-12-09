@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "name": "payments-service-decommission",
+  "now": 1730000000,
+  "policy": {
+    "rule_version": "decomm-evidence-rules-v1",
+    "query_quota": 2000,
+    "page_size": 100,
+    "batch_size": 50,
+    "max_workers": 4,
+    "window_seconds": 7200,
+    "memory_budget_mb": 256,
+    "max_attempts": 2
+  },
+  "incidents": [
+    {"epoch": 1, "started_at": 1729000000, "title": "payments latency incident (resolved)"},
+    {"epoch": 2, "started_at": 1729800000, "title": "second incident: shared ledger backup corruption"}
+  ],
+  "decommission_services": ["svc-payments"],
+  "assets": [
+    {
+      "id": "svc-payments",
+      "kind": "service",
+      "name": "payments-api",
+      "state": "decommissioning",
+      "active": true,
+      "decommissioning": true,
+      "owner_team": "payments-sre",
+      "decommissioned_at": 1729400000,
+      "cleanup_deadline": 1732500000
+    },
+    {
+      "id": "svc-ledger",
+      "kind": "service",
+      "name": "ledger-core",
+      "state": "active",
+      "active": true,
+      "decommissioning": false,
+      "owner_team": "ledger-team"
+    },
+    {
+      "id": "svc-notify",
+      "kind": "service",
+      "name": "notification-service",
+      "state": "active",
+      "active": true,
+      "decommissioning": false,
+      "owner_team": "notify-team"
+    },
+    {
+      "id": "dns-pay-api",
+      "kind": "dns_record",
+      "name": "pay-api dns",
+      "fqdn": "pay.api.example.com",
+      "ttl": 60,
+      "propagation_lag": 120,
+      "state": "resolving",
+      "last_lookup_at": 1729999900
+    },
+    {
+      "id": "dns-pay-batch",
+      "kind": "dns_record",
+      "name": "pay-batch dns",
+      "fqdn": "pay-batch.internal.example.com",
+      "ttl": 30,
+      "propagation_lag": 30,
+      "state": "resolving"
+    },
+    {
+      "id": "alert-pay-5xx",
+      "kind": "alert_rule",
+      "name": "payments 5xx ratio",
+      "enabled": true,
+      "firing": false,
+      "severity": "warning"
+    },
+    {
+      "id": "alert-pay-incident",
+      "kind": "alert_rule",
+      "name": "payments error budget burn (active incident)",
+      "enabled": true,
+      "firing": true,
+      "severity": "critical",
+      "incident_epoch": 2
+    },
+    {
+      "id": "bk-pay-daily",
+      "kind": "backup",
+      "name": "payments daily backup (exclusive)",
+      "shared": false,
+      "retention": {"retain_until": 1729900000, "legal_hold": false, "evidence": true}
+    },
+    {
+      "id": "bk-pay-archive",
+      "kind": "backup",
+      "name": "payments archive backup (retention window)",
+      "shared": false,
+      "retention": {"retain_until": 1731000000, "legal_hold": false, "evidence": true}
+    },
+    {
+      "id": "bk-shared-ledger",
+      "kind": "backup",
+      "name": "shared ledger+payments backup",
+      "shared": true,
+      "retention": {"retain_until": 1729990000, "legal_hold": false, "evidence": true}
+    },
+    {
+      "id": "cred-pay-db",
+      "kind": "credential",
+      "name": "payments postgres role",
+      "credential_type": "database_password",
+      "accessible": true,
+      "revoked": false
+    },
+    {
+      "id": "cred-pay-kms",
+      "kind": "credential",
+      "name": "payments kms key token (used by finished archive job)",
+      "credential_type": "api_token",
+      "accessible": true,
+      "revoked": false
+    },
+    {
+      "id": "cred-shared-sms",
+      "kind": "credential",
+      "name": "shared SMS gateway credential",
+      "credential_type": "api_key",
+      "accessible": true,
+      "revoked": false
+    },
+    {
+      "id": "cred-critical-pay",
+      "kind": "credential",
+      "name": "critical reconciliation job credential",
+      "credential_type": "service_account",
+      "accessible": true,
+      "revoked": false
+    },
+    {
+      "id": "job-pay-reports",
+      "kind": "batch_job",
+      "name": "payments nightly reports",
+      "state": "running",
+      "protected": false,
+      "duration": 5
+    },
+    {
+      "id": "job-pay-archive",
+      "kind": "batch_job",
+      "name": "payments cold archive (already finished)",
+      "state": "succeeded",
+      "protected": false,
+      "duration": 1
+    },
+    {
+      "id": "job-pay-critical",
+      "kind": "batch_job",
+      "name": "critical funds reconciliation (protected)",
+      "state": "running",
+      "protected": true,
+      "duration": 300
+    },
+    {
+      "id": "ep-pay-api-1",
+      "kind": "endpoint",
+      "name": "payments api replica 1",
+      "state": "running",
+      "active": true
+    },
+    {
+      "id": "ep-pay-api-2",
+      "kind": "endpoint",
+      "name": "payments api replica 2 (already stopped)",
+      "state": "stopped",
+      "active": false
+    },
+    {
+      "id": "ev-pay-audit-recent",
+      "kind": "audit_evidence",
+      "name": "payments audit trail 2026-Q4 (retention)",
+      "retention": {"retain_until": 1732593600, "legal_hold": false, "evidence": true}
+    },
+    {
+      "id": "ev-pay-incident2",
+      "kind": "audit_evidence",
+      "name": "second incident evidence bundle",
+      "retention": {"retain_until": 1732593600, "legal_hold": true, "evidence": true},
+      "incident_epoch": 2
+    },
+    {
+      "id": "ev-pay-audit-old",
+      "kind": "audit_evidence",
+      "name": "payments audit trail 2025-Q4 (retention elapsed)",
+      "retention": {"retain_until": 1729000000, "legal_hold": false, "evidence": true}
+    }
+  ],
+  "edges": [
+    {"from": "dns-pay-api", "to": "svc-payments", "relation": "routes_to"},
+    {"from": "dns-pay-batch", "to": "svc-payments", "relation": "routes_to"},
+    {"from": "alert-pay-5xx", "to": "svc-payments", "relation": "monitors"},
+    {"from": "alert-pay-incident", "to": "svc-payments", "relation": "monitors"},
+    {"from": "bk-pay-daily", "to": "svc-payments", "relation": "backup_of"},
+    {"from": "bk-pay-archive", "to": "svc-payments", "relation": "backup_of"},
+    {"from": "bk-shared-ledger", "to": "svc-payments", "relation": "backup_of"},
+    {"from": "bk-shared-ledger", "to": "svc-ledger", "relation": "backup_of"},
+    {"from": "svc-payments", "to": "cred-pay-db", "relation": "uses_credential"},
+    {"from": "job-pay-reports", "to": "cred-pay-db", "relation": "uses_credential"},
+    {"from": "job-pay-archive", "to": "cred-pay-kms", "relation": "uses_credential"},
+    {"from": "svc-payments", "to": "cred-shared-sms", "relation": "uses_credential"},
+    {"from": "svc-notify", "to": "cred-shared-sms", "relation": "uses_credential"},
+    {"from": "job-pay-critical", "to": "cred-critical-pay", "relation": "uses_credential"},
+    {"from": "job-pay-reports", "to": "svc-payments", "relation": "runs_for"},
+    {"from": "job-pay-archive", "to": "svc-payments", "relation": "runs_for"},
+    {"from": "job-pay-critical", "to": "svc-payments", "relation": "runs_for"},
+    {"from": "job-pay-reports", "to": "dns-pay-batch", "relation": "queries_dns"},
+    {"from": "ep-pay-api-1", "to": "svc-payments", "relation": "serves"},
+    {"from": "ep-pay-api-2", "to": "svc-payments", "relation": "serves"},
+    {"from": "ev-pay-audit-recent", "to": "svc-payments", "relation": "evidence_for"},
+    {"from": "ev-pay-incident2", "to": "svc-payments", "relation": "evidence_for"},
+    {"from": "ev-pay-audit-old", "to": "svc-payments", "relation": "evidence_for"}
+  ]
+}

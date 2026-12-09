@@ -1,0 +1,23 @@
+{
+  "approval_id": "apv-example-payments-2026",
+  "plan_fingerprint": "742719081585af242e701c2d147a75676825919418ecd01a4d6232b9fda3fb01",
+  "incident_epoch": 2,
+  "approver": "sre-oncall@example",
+  "issued_at": 1730000000,
+  "expires_at": null,
+  "status": "approved",
+  "scope_asset_ids": [
+    "alert-pay-5xx",
+    "bk-pay-daily",
+    "cred-pay-db",
+    "cred-pay-kms",
+    "dns-pay-api",
+    "dns-pay-batch",
+    "ep-pay-api-1",
+    "ep-pay-api-2",
+    "ev-pay-audit-old",
+    "job-pay-archive",
+    "job-pay-reports"
+  ],
+  "note": ""
+}

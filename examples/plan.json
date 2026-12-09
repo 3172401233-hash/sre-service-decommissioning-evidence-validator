@@ -1,0 +1,805 @@
+{
+  "plan_id": "plan-742719081585af24",
+  "fingerprint": "742719081585af242e701c2d147a75676825919418ecd01a4d6232b9fda3fb01",
+  "rule_version": "decomm-evidence-rules-v1",
+  "created_at": 1730000000,
+  "seeds": [
+    "svc-payments"
+  ],
+  "active_incident_epoch": 2,
+  "policy": {
+    "rule_version": "decomm-evidence-rules-v1",
+    "query_quota": 2000,
+    "page_size": 100,
+    "batch_size": 50,
+    "max_workers": 4,
+    "window_seconds": 7200,
+    "memory_budget_mb": 256,
+    "max_attempts": 2
+  },
+  "discovery_complete": true,
+  "query_metrics": {
+    "queries_used": 6,
+    "query_quota": 2000,
+    "nodes": 22,
+    "edges": 23
+  },
+  "decisions": {
+    "alert-pay-5xx": {
+      "asset_id": "alert-pay-5xx",
+      "kind": "alert_rule",
+      "disposition": "delete",
+      "actions": [
+        {
+          "asset_id": "alert-pay-5xx",
+          "action_type": "disable_alert",
+          "stage": 30,
+          "seq": 0,
+          "cost": 1,
+          "reason": ""
+        },
+        {
+          "asset_id": "alert-pay-5xx",
+          "action_type": "delete_alert_rule",
+          "stage": 30,
+          "seq": 1,
+          "cost": 1,
+          "reason": ""
+        }
+      ],
+      "blockers": [],
+      "reasons": [],
+      "overdue": false
+    },
+    "alert-pay-incident": {
+      "asset_id": "alert-pay-incident",
+      "kind": "alert_rule",
+      "disposition": "blocked",
+      "actions": [],
+      "blockers": [
+        {
+          "code": "alert_firing",
+          "message": "告警正在触发：删除会销毁事故信号与处置线索，须先恢复 / 转证据",
+          "asset_id": "alert-pay-incident",
+          "refs": [],
+          "severity": "block"
+        }
+      ],
+      "reasons": [],
+      "overdue": false
+    },
+    "bk-pay-archive": {
+      "asset_id": "bk-pay-archive",
+      "kind": "backup",
+      "disposition": "retain",
+      "actions": [],
+      "blockers": [
+        {
+          "code": "retention_not_elapsed",
+          "message": "保留期未届满（retain_until=1731000000，当前 1730000000），提前删除会丢失审计证据",
+          "asset_id": "bk-pay-archive",
+          "refs": [],
+          "severity": "retain"
+        }
+      ],
+      "reasons": [
+        "retention_protected"
+      ],
+      "overdue": false
+    },
+    "bk-pay-daily": {
+      "asset_id": "bk-pay-daily",
+      "kind": "backup",
+      "disposition": "delete",
+      "actions": [
+        {
+          "asset_id": "bk-pay-daily",
+          "action_type": "delete_backup",
+          "stage": 60,
+          "seq": 0,
+          "cost": 1,
+          "reason": "备份所有者均已下线或终止（owners=['svc-payments']）"
+        }
+      ],
+      "blockers": [],
+      "reasons": [],
+      "overdue": false
+    },
+    "bk-shared-ledger": {
+      "asset_id": "bk-shared-ledger",
+      "kind": "backup",
+      "disposition": "blocked",
+      "actions": [],
+      "blockers": [
+        {
+          "code": "shared_backup_active_owner",
+          "message": "共享备份仍被其他在营服务引用，引用计数 > 0，禁止删除",
+          "asset_id": "bk-shared-ledger",
+          "refs": [
+            "svc-ledger"
+          ],
+          "severity": "block"
+        }
+      ],
+      "reasons": [],
+      "overdue": false
+    },
+    "cred-critical-pay": {
+      "asset_id": "cred-critical-pay",
+      "kind": "credential",
+      "disposition": "blocked",
+      "actions": [],
+      "blockers": [
+        {
+          "code": "dependency_blocked",
+          "message": "操作型引用对端 job-pay-critical 被阻塞（batch_job_protected），本资产不能安全删除",
+          "asset_id": "cred-critical-pay",
+          "refs": [
+            "job-pay-critical"
+          ],
+          "severity": "block"
+        }
+      ],
+      "reasons": [],
+      "overdue": false
+    },
+    "cred-pay-db": {
+      "asset_id": "cred-pay-db",
+      "kind": "credential",
+      "disposition": "delete",
+      "actions": [
+        {
+          "asset_id": "cred-pay-db",
+          "action_type": "revoke_credential",
+          "stage": 40,
+          "seq": 0,
+          "cost": 1,
+          "reason": "吊销并回读确认不可访问"
+        },
+        {
+          "asset_id": "cred-pay-db",
+          "action_type": "delete_credential",
+          "stage": 40,
+          "seq": 1,
+          "cost": 1,
+          "reason": ""
+        }
+      ],
+      "blockers": [],
+      "reasons": [],
+      "overdue": false
+    },
+    "cred-pay-kms": {
+      "asset_id": "cred-pay-kms",
+      "kind": "credential",
+      "disposition": "delete",
+      "actions": [
+        {
+          "asset_id": "cred-pay-kms",
+          "action_type": "revoke_credential",
+          "stage": 40,
+          "seq": 0,
+          "cost": 1,
+          "reason": "吊销并回读确认不可访问"
+        },
+        {
+          "asset_id": "cred-pay-kms",
+          "action_type": "delete_credential",
+          "stage": 40,
+          "seq": 1,
+          "cost": 1,
+          "reason": ""
+        }
+      ],
+      "blockers": [],
+      "reasons": [],
+      "overdue": false
+    },
+    "cred-shared-sms": {
+      "asset_id": "cred-shared-sms",
+      "kind": "credential",
+      "disposition": "blocked",
+      "actions": [],
+      "blockers": [
+        {
+          "code": "shared_credential_active_owner",
+          "message": "凭据仍被其他在营业务使用：不能随本次下线吊销 / 删除，须显式阻塞并升级",
+          "asset_id": "cred-shared-sms",
+          "refs": [
+            "svc-notify"
+          ],
+          "severity": "block"
+        }
+      ],
+      "reasons": [],
+      "overdue": false
+    },
+    "dns-pay-api": {
+      "asset_id": "dns-pay-api",
+      "kind": "dns_record",
+      "disposition": "delete",
+      "actions": [
+        {
+          "asset_id": "dns-pay-api",
+          "action_type": "drain_dns",
+          "stage": 20,
+          "seq": 0,
+          "cost": 1,
+          "reason": "先摘除 DNS 并启动 TTL/传播计时"
+        },
+        {
+          "asset_id": "dns-pay-api",
+          "action_type": "await_dns_propagation",
+          "stage": 20,
+          "seq": 1,
+          "cost": 180,
+          "reason": "延迟 DNS 传播未完成，需等待 180s"
+        },
+        {
+          "asset_id": "dns-pay-api",
+          "action_type": "delete_dns_record",
+          "stage": 20,
+          "seq": 2,
+          "cost": 1,
+          "reason": "传播生效且无活动引用后删除 DNS 记录"
+        }
+      ],
+      "blockers": [
+        {
+          "code": "dns_propagation_pending",
+          "message": "DNS 摘除需等待 TTL+传播延迟 180s 后对所有解析器生效",
+          "asset_id": "dns-pay-api",
+          "refs": [],
+          "severity": "info"
+        }
+      ],
+      "reasons": [],
+      "overdue": false
+    },
+    "dns-pay-batch": {
+      "asset_id": "dns-pay-batch",
+      "kind": "dns_record",
+      "disposition": "delete",
+      "actions": [
+        {
+          "asset_id": "dns-pay-batch",
+          "action_type": "drain_dns",
+          "stage": 20,
+          "seq": 0,
+          "cost": 1,
+          "reason": "先摘除 DNS 并启动 TTL/传播计时"
+        },
+        {
+          "asset_id": "dns-pay-batch",
+          "action_type": "await_dns_propagation",
+          "stage": 20,
+          "seq": 1,
+          "cost": 60,
+          "reason": "延迟 DNS 传播未完成，需等待 60s"
+        },
+        {
+          "asset_id": "dns-pay-batch",
+          "action_type": "delete_dns_record",
+          "stage": 20,
+          "seq": 2,
+          "cost": 1,
+          "reason": "传播生效且无活动引用后删除 DNS 记录"
+        }
+      ],
+      "blockers": [
+        {
+          "code": "dns_propagation_pending",
+          "message": "DNS 摘除需等待 TTL+传播延迟 60s 后对所有解析器生效",
+          "asset_id": "dns-pay-batch",
+          "refs": [],
+          "severity": "info"
+        }
+      ],
+      "reasons": [
+        "waits_for_jobs_stage10:job-pay-reports"
+      ],
+      "overdue": false
+    },
+    "ep-pay-api-1": {
+      "asset_id": "ep-pay-api-1",
+      "kind": "endpoint",
+      "disposition": "delete",
+      "actions": [
+        {
+          "asset_id": "ep-pay-api-1",
+          "action_type": "stop_endpoint",
+          "stage": 10,
+          "seq": 0,
+          "cost": 1,
+          "reason": ""
+        },
+        {
+          "asset_id": "ep-pay-api-1",
+          "action_type": "delete_endpoint",
+          "stage": 50,
+          "seq": 0,
+          "cost": 1,
+          "reason": ""
+        }
+      ],
+      "blockers": [],
+      "reasons": [],
+      "overdue": false
+    },
+    "ep-pay-api-2": {
+      "asset_id": "ep-pay-api-2",
+      "kind": "endpoint",
+      "disposition": "delete",
+      "actions": [
+        {
+          "asset_id": "ep-pay-api-2",
+          "action_type": "delete_endpoint",
+          "stage": 50,
+          "seq": 0,
+          "cost": 1,
+          "reason": ""
+        }
+      ],
+      "blockers": [],
+      "reasons": [],
+      "overdue": false
+    },
+    "ev-pay-audit-old": {
+      "asset_id": "ev-pay-audit-old",
+      "kind": "audit_evidence",
+      "disposition": "delete",
+      "actions": [
+        {
+          "asset_id": "ev-pay-audit-old",
+          "action_type": "delete_evidence",
+          "stage": 80,
+          "seq": 0,
+          "cost": 1,
+          "reason": "保留期已届满且无法律保全，按期清理"
+        }
+      ],
+      "blockers": [],
+      "reasons": [],
+      "overdue": false
+    },
+    "ev-pay-audit-recent": {
+      "asset_id": "ev-pay-audit-recent",
+      "kind": "audit_evidence",
+      "disposition": "retain",
+      "actions": [],
+      "blockers": [
+        {
+          "code": "retention_not_elapsed",
+          "message": "保留期未届满（retain_until=1732593600，当前 1730000000），提前删除会丢失审计证据",
+          "asset_id": "ev-pay-audit-recent",
+          "refs": [],
+          "severity": "retain"
+        }
+      ],
+      "reasons": [
+        "retention_protected"
+      ],
+      "overdue": false
+    },
+    "ev-pay-incident2": {
+      "asset_id": "ev-pay-incident2",
+      "kind": "audit_evidence",
+      "disposition": "retain",
+      "actions": [],
+      "blockers": [
+        {
+          "code": "legal_hold",
+          "message": "资产处于法律保全 / 审计冻结期，禁止删除",
+          "asset_id": "ev-pay-incident2",
+          "refs": [],
+          "severity": "retain"
+        }
+      ],
+      "reasons": [
+        "retention_protected"
+      ],
+      "overdue": false
+    },
+    "job-pay-archive": {
+      "asset_id": "job-pay-archive",
+      "kind": "batch_job",
+      "disposition": "delete",
+      "actions": [
+        {
+          "asset_id": "job-pay-archive",
+          "action_type": "delete_batch_job",
+          "stage": 10,
+          "seq": 1,
+          "cost": 1,
+          "reason": ""
+        }
+      ],
+      "blockers": [],
+      "reasons": [],
+      "overdue": false
+    },
+    "job-pay-critical": {
+      "asset_id": "job-pay-critical",
+      "kind": "batch_job",
+      "disposition": "blocked",
+      "actions": [],
+      "blockers": [
+        {
+          "code": "batch_job_protected",
+          "message": "批任务被标记为受保护 / 关键任务，不能自动停止，须人工处置",
+          "asset_id": "job-pay-critical",
+          "refs": [],
+          "severity": "block"
+        }
+      ],
+      "reasons": [],
+      "overdue": false
+    },
+    "job-pay-reports": {
+      "asset_id": "job-pay-reports",
+      "kind": "batch_job",
+      "disposition": "delete",
+      "actions": [
+        {
+          "asset_id": "job-pay-reports",
+          "action_type": "stop_batch_job",
+          "stage": 10,
+          "seq": 0,
+          "cost": 5,
+          "reason": "先排空 / 停止仍在运行的批任务"
+        },
+        {
+          "asset_id": "job-pay-reports",
+          "action_type": "delete_batch_job",
+          "stage": 10,
+          "seq": 1,
+          "cost": 1,
+          "reason": ""
+        }
+      ],
+      "blockers": [],
+      "reasons": [],
+      "overdue": false
+    },
+    "svc-ledger": {
+      "asset_id": "svc-ledger",
+      "kind": "service",
+      "disposition": "external",
+      "actions": [],
+      "blockers": [
+        {
+          "code": "external_active_service",
+          "message": "该服务仍在营且不在本次下线根集合内，其资产 / 引用不得清理",
+          "asset_id": "svc-ledger",
+          "refs": [],
+          "severity": "info"
+        }
+      ],
+      "reasons": [
+        "external_active_business"
+      ],
+      "overdue": false
+    },
+    "svc-notify": {
+      "asset_id": "svc-notify",
+      "kind": "service",
+      "disposition": "external",
+      "actions": [],
+      "blockers": [
+        {
+          "code": "external_active_service",
+          "message": "该服务仍在营且不在本次下线根集合内，其资产 / 引用不得清理",
+          "asset_id": "svc-notify",
+          "refs": [],
+          "severity": "info"
+        }
+      ],
+      "reasons": [
+        "external_active_business"
+      ],
+      "overdue": false
+    },
+    "svc-payments": {
+      "asset_id": "svc-payments",
+      "kind": "service",
+      "disposition": "blocked",
+      "actions": [],
+      "blockers": [
+        {
+          "code": "dependency_blocked",
+          "message": "操作型引用对端 alert-pay-incident 被阻塞（alert_firing），本资产不能安全删除",
+          "asset_id": "svc-payments",
+          "refs": [
+            "alert-pay-incident"
+          ],
+          "severity": "block"
+        },
+        {
+          "code": "dependency_blocked",
+          "message": "操作型引用对端 job-pay-critical 被阻塞（batch_job_protected），本资产不能安全删除",
+          "asset_id": "svc-payments",
+          "refs": [
+            "job-pay-critical"
+          ],
+          "severity": "block"
+        }
+      ],
+      "reasons": [
+        "decommissioning_service"
+      ],
+      "overdue": false
+    }
+  },
+  "actions": [
+    {
+      "asset_id": "ep-pay-api-1",
+      "action_type": "stop_endpoint",
+      "stage": 10,
+      "seq": 0,
+      "cost": 1,
+      "reason": ""
+    },
+    {
+      "asset_id": "job-pay-reports",
+      "action_type": "stop_batch_job",
+      "stage": 10,
+      "seq": 0,
+      "cost": 5,
+      "reason": "先排空 / 停止仍在运行的批任务"
+    },
+    {
+      "asset_id": "job-pay-archive",
+      "action_type": "delete_batch_job",
+      "stage": 10,
+      "seq": 1,
+      "cost": 1,
+      "reason": ""
+    },
+    {
+      "asset_id": "job-pay-reports",
+      "action_type": "delete_batch_job",
+      "stage": 10,
+      "seq": 1,
+      "cost": 1,
+      "reason": ""
+    },
+    {
+      "asset_id": "dns-pay-api",
+      "action_type": "drain_dns",
+      "stage": 20,
+      "seq": 0,
+      "cost": 1,
+      "reason": "先摘除 DNS 并启动 TTL/传播计时"
+    },
+    {
+      "asset_id": "dns-pay-batch",
+      "action_type": "drain_dns",
+      "stage": 20,
+      "seq": 0,
+      "cost": 1,
+      "reason": "先摘除 DNS 并启动 TTL/传播计时"
+    },
+    {
+      "asset_id": "dns-pay-api",
+      "action_type": "await_dns_propagation",
+      "stage": 20,
+      "seq": 1,
+      "cost": 180,
+      "reason": "延迟 DNS 传播未完成，需等待 180s"
+    },
+    {
+      "asset_id": "dns-pay-batch",
+      "action_type": "await_dns_propagation",
+      "stage": 20,
+      "seq": 1,
+      "cost": 60,
+      "reason": "延迟 DNS 传播未完成，需等待 60s"
+    },
+    {
+      "asset_id": "dns-pay-api",
+      "action_type": "delete_dns_record",
+      "stage": 20,
+      "seq": 2,
+      "cost": 1,
+      "reason": "传播生效且无活动引用后删除 DNS 记录"
+    },
+    {
+      "asset_id": "dns-pay-batch",
+      "action_type": "delete_dns_record",
+      "stage": 20,
+      "seq": 2,
+      "cost": 1,
+      "reason": "传播生效且无活动引用后删除 DNS 记录"
+    },
+    {
+      "asset_id": "alert-pay-5xx",
+      "action_type": "disable_alert",
+      "stage": 30,
+      "seq": 0,
+      "cost": 1,
+      "reason": ""
+    },
+    {
+      "asset_id": "alert-pay-5xx",
+      "action_type": "delete_alert_rule",
+      "stage": 30,
+      "seq": 1,
+      "cost": 1,
+      "reason": ""
+    },
+    {
+      "asset_id": "cred-pay-db",
+      "action_type": "revoke_credential",
+      "stage": 40,
+      "seq": 0,
+      "cost": 1,
+      "reason": "吊销并回读确认不可访问"
+    },
+    {
+      "asset_id": "cred-pay-kms",
+      "action_type": "revoke_credential",
+      "stage": 40,
+      "seq": 0,
+      "cost": 1,
+      "reason": "吊销并回读确认不可访问"
+    },
+    {
+      "asset_id": "cred-pay-db",
+      "action_type": "delete_credential",
+      "stage": 40,
+      "seq": 1,
+      "cost": 1,
+      "reason": ""
+    },
+    {
+      "asset_id": "cred-pay-kms",
+      "action_type": "delete_credential",
+      "stage": 40,
+      "seq": 1,
+      "cost": 1,
+      "reason": ""
+    },
+    {
+      "asset_id": "ep-pay-api-1",
+      "action_type": "delete_endpoint",
+      "stage": 50,
+      "seq": 0,
+      "cost": 1,
+      "reason": ""
+    },
+    {
+      "asset_id": "ep-pay-api-2",
+      "action_type": "delete_endpoint",
+      "stage": 50,
+      "seq": 0,
+      "cost": 1,
+      "reason": ""
+    },
+    {
+      "asset_id": "bk-pay-daily",
+      "action_type": "delete_backup",
+      "stage": 60,
+      "seq": 0,
+      "cost": 1,
+      "reason": "备份所有者均已下线或终止（owners=['svc-payments']）"
+    },
+    {
+      "asset_id": "ev-pay-audit-old",
+      "action_type": "delete_evidence",
+      "stage": 80,
+      "seq": 0,
+      "cost": 1,
+      "reason": "保留期已届满且无法律保全，按期清理"
+    }
+  ],
+  "blockers": [
+    {
+      "code": "alert_firing",
+      "message": "告警正在触发：删除会销毁事故信号与处置线索，须先恢复 / 转证据",
+      "asset_id": "alert-pay-incident",
+      "refs": [],
+      "severity": "block"
+    },
+    {
+      "code": "retention_not_elapsed",
+      "message": "保留期未届满（retain_until=1731000000，当前 1730000000），提前删除会丢失审计证据",
+      "asset_id": "bk-pay-archive",
+      "refs": [],
+      "severity": "retain"
+    },
+    {
+      "code": "shared_backup_active_owner",
+      "message": "共享备份仍被其他在营服务引用，引用计数 > 0，禁止删除",
+      "asset_id": "bk-shared-ledger",
+      "refs": [
+        "svc-ledger"
+      ],
+      "severity": "block"
+    },
+    {
+      "code": "dependency_blocked",
+      "message": "操作型引用对端 job-pay-critical 被阻塞（batch_job_protected），本资产不能安全删除",
+      "asset_id": "cred-critical-pay",
+      "refs": [
+        "job-pay-critical"
+      ],
+      "severity": "block"
+    },
+    {
+      "code": "shared_credential_active_owner",
+      "message": "凭据仍被其他在营业务使用：不能随本次下线吊销 / 删除，须显式阻塞并升级",
+      "asset_id": "cred-shared-sms",
+      "refs": [
+        "svc-notify"
+      ],
+      "severity": "block"
+    },
+    {
+      "code": "dns_propagation_pending",
+      "message": "DNS 摘除需等待 TTL+传播延迟 180s 后对所有解析器生效",
+      "asset_id": "dns-pay-api",
+      "refs": [],
+      "severity": "info"
+    },
+    {
+      "code": "dns_propagation_pending",
+      "message": "DNS 摘除需等待 TTL+传播延迟 60s 后对所有解析器生效",
+      "asset_id": "dns-pay-batch",
+      "refs": [],
+      "severity": "info"
+    },
+    {
+      "code": "retention_not_elapsed",
+      "message": "保留期未届满（retain_until=1732593600，当前 1730000000），提前删除会丢失审计证据",
+      "asset_id": "ev-pay-audit-recent",
+      "refs": [],
+      "severity": "retain"
+    },
+    {
+      "code": "legal_hold",
+      "message": "资产处于法律保全 / 审计冻结期，禁止删除",
+      "asset_id": "ev-pay-incident2",
+      "refs": [],
+      "severity": "retain"
+    },
+    {
+      "code": "batch_job_protected",
+      "message": "批任务被标记为受保护 / 关键任务，不能自动停止，须人工处置",
+      "asset_id": "job-pay-critical",
+      "refs": [],
+      "severity": "block"
+    },
+    {
+      "code": "external_active_service",
+      "message": "该服务仍在营且不在本次下线根集合内，其资产 / 引用不得清理",
+      "asset_id": "svc-ledger",
+      "refs": [],
+      "severity": "info"
+    },
+    {
+      "code": "external_active_service",
+      "message": "该服务仍在营且不在本次下线根集合内，其资产 / 引用不得清理",
+      "asset_id": "svc-notify",
+      "refs": [],
+      "severity": "info"
+    },
+    {
+      "code": "dependency_blocked",
+      "message": "操作型引用对端 alert-pay-incident 被阻塞（alert_firing），本资产不能安全删除",
+      "asset_id": "svc-payments",
+      "refs": [
+        "alert-pay-incident"
+      ],
+      "severity": "block"
+    },
+    {
+      "code": "dependency_blocked",
+      "message": "操作型引用对端 job-pay-critical 被阻塞（batch_job_protected），本资产不能安全删除",
+      "asset_id": "svc-payments",
+      "refs": [
+        "job-pay-critical"
+      ],
+      "severity": "block"
+    }
+  ]
+}
